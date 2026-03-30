@@ -1,5 +1,6 @@
 import pygame
 import time
+pygame.init()
 HEIGHT = 800
 WIDTH = 1200
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -10,7 +11,10 @@ backg = pygame.image.load(r"space invaders\images\bg.png")
 run = True
 rtimer = 0
 ytimer = 0
-
+rhp = 200
+yhp = 200
+yhpp = 950
+font = pygame.font.SysFont("jokerman", 25)
 class Ship(pygame.sprite.Sprite):
     def __init__(self,x ,y, image,angle):
         super().__init__()
@@ -29,9 +33,22 @@ shipgroup.add(yelship)
 ybul = []
 rbul = []
 def update():
+    global yhp , rhp , yhpp
     for bullet in ybul:
         pygame.draw.rect(screen , "yellow", bullet , 0)
         bullet.x = bullet.x - 4
+        if bullet.colliderect(redship.rect):
+            rhp = rhp - 50
+            ybul.remove(bullet)
+    for bullet in rbul:
+        pygame.draw.rect(screen , "red", bullet , 0)
+        bullet.x = bullet.x + 4
+        if bullet.colliderect(yelship.rect):
+            yhp = yhp - 50
+            yhpp = yhpp+ 50
+            rbul.remove(bullet)
+    
+   # for bullet in     
 while run == True: 
     ytimer = ytimer+1
     rtimer = rtimer+1
@@ -39,6 +56,10 @@ while run == True:
     screen.blit(backg, (0,0))
     shipgroup.draw(screen)
     pygame.draw.line(screen,"white",(WIDTH/2 , HEIGHT),(WIDTH/2,0),5)
+    pygame.draw.rect(screen , "red",(50,50,rhp,25),0)
+    pygame.draw.rect(screen , "red",(50,50,200,25),1)
+    pygame.draw.rect(screen , "yellow",(yhpp,50,yhp,25),0)
+    pygame.draw.rect(screen , "yellow",(950,50,200,25),1)
     update()
     for event in pygame.event.get():
          #shoot
@@ -49,7 +70,7 @@ while run == True:
                 ytimer = 0
                 
             if event.key == pygame.K_e and rtimer > 60:
-                rbullet = pygame.Rect(redship.rect.x ,redship.rect.y , 10 , 4 )
+                rbullet = pygame.Rect(redship.rect.x+100 ,redship.rect.y+50 , 10 , 4 )
                 rbul.append(rbullet)
                 rtimer = 0
 
@@ -96,5 +117,19 @@ while run == True:
     if redship.rect.x >= 495:
         redship.rect.x  = 494
 
+    if yhp <= 0:
+        screen.fill("white")
+        text = font.render("GAME OVER! Red wins" , True , "blue")
+        screen.blit(text , (WIDTH//2-150,HEIGHT//2)) 
+        pygame.display.update()
+        pygame.time.delay(5000)
+        run = False
+    if rhp <= 0:
+        screen.fill("white")
+        text = font.render("GAME OVER! Yellow wins" , True , "blue")
+        screen.blit(text , (WIDTH//2-150,HEIGHT//2)) 
+        pygame.display.update()
+        pygame.time.delay(5000)
+        run = False
     pygame.display.update()
     
